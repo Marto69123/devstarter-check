@@ -93,6 +93,21 @@ test('default npm test placeholder is flagged', async t => {
   assert.equal(get(report, 'test-script').status, 'warn');
 });
 
+test('test-script pass clarifies that tests were not run', async t => {
+  for (const script of ["echo 'no tests'", 'node --test']) {
+    const dir = await fixture(t, { ...goodManifest, scripts: { test: script } }, goodFiles);
+    const report = await inspectProject(dir);
+    const finding = get(report, 'test-script');
+    assert.equal(finding.status, 'pass');
+    assert.equal(finding.message, 'Test script present. Test execution was not checked.');
+    assert.equal(hasFailures(report, { strict: true }), false);
+    const output = run('--strict', dir);
+    assert.equal(output.status, 0);
+    assert.match(output.stdout, /Test script present\. Test execution was not checked\./);
+    assert.match(formatMarkdown(report), /Test script present\. Test execution was not checked\./);
+  }
+});
+
 test('invalid scripts field is an error', async t => {
   const report = await inspectProject(await fixture(t, { ...goodManifest, scripts: [] }));
   assert.equal(get(report, 'scripts').status, 'error');
