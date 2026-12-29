@@ -330,3 +330,25 @@ test('configuration schema lists exactly the warnings the implementation accepts
     assert.equal(get(report, 'configuration')?.status, 'error');
   }
 });
+
+test('the TypeScript example reports setup gaps without running tsc', async () => {
+  const dir = fileURLToPath(new URL('../examples/typescript-project', import.meta.url));
+  const report = await inspectProject(dir);
+  assert.equal(get(report, 'test-script').status, 'pass');
+  assert.equal(get(report, 'license-file').status, 'info');
+  assert.equal(report.summary.pass, 5);
+  assert.deepEqual(
+    report.checks.filter(check => check.status === 'warn').map(check => check.id),
+    ['lockfile', 'readme', 'gitignore']
+  );
+  assert.equal(hasFailures(report), false);
+  assert.equal(hasFailures(report, { strict: true }), true);
+});
+
+test('adding a tsconfig does not change the checks on a JavaScript project', async t => {
+  const dir = await fixture(t, goodManifest, goodFiles);
+  const before = await inspectProject(dir);
+  assert.equal(hasFailures(before, { strict: true }), false);
+  await writeFile(join(dir, 'tsconfig.json'), '{}');
+  assert.deepEqual((await inspectProject(dir)).checks, before.checks);
+});

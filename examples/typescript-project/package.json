@@ -1,0 +1,12 @@
+{
+  "name": "typescript-example",
+  "private": true,
+  "type": "module",
+  "license": "UNLICENSED",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "tsc",
+    "test": "tsc --noEmit"
+  },
+  "devDependencies": { "typescript": "^5.9.3" }
+}

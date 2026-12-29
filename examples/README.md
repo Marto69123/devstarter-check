@@ -104,3 +104,30 @@ With all seven fixes applied, every check passes and strict mode exits `0`:
 That is the whole loop: run the checker, read the plain-language warning,
 apply the suggested fix, and re-run. The same loop works on your own
 project — just point the checker at its directory.
+
+## Inspect a TypeScript project
+
+[typescript-project](./typescript-project/) contains a typed function, a
+`tsconfig.json` and scripts for building and checking types. Run these commands
+from the repository root with Node.js 20 or newer. No install is needed.
+
+```sh
+node bin/devstarter-check.js examples/typescript-project
+node bin/devstarter-check.js examples/typescript-project --strict
+```
+
+Both runs report 5 passes, 3 warnings, 0 errors and 1 note. The first exits
+with code 0. The second exits with code 1 because strict mode treats warnings
+as failures.
+
+- The test script passes the metadata check because it declares
+  `tsc --noEmit`. DevStarter Check never runs the compiler. A passing
+  script check tells you nothing about type errors.
+- The example deliberately omits a lockfile, a README and a local
+  `.gitignore`. In a real project, commit a lockfile, document how to run
+  the project and ignore generated files such as `dist/` and `node_modules/`.
+- The missing license file is informational because this example is private.
+
+To inspect your own project, replace `examples/typescript-project` with
+its directory. The same checks apply to JavaScript projects. The checker
+does not require or validate a `tsconfig.json`.
