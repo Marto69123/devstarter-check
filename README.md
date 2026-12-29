@@ -37,6 +37,8 @@ DevStarter project check
 
 New to the checker? Work through the [example walkthrough](https://github.com/Marto69123/devstarter-check/blob/main/examples/README.md): it runs the checker on a small project with an intentionally incomplete setup, explains each warning, and shows how to fix them all.
 
+For a project with `build` and `typecheck` scripts, see [Checking a TypeScript starter](https://github.com/Marto69123/devstarter-check/blob/main/examples/README.md#checking-a-typescript-starter).
+
 ## What it checks
 
 - Valid JSON object in package.json

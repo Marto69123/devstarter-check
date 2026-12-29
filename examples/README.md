@@ -104,3 +104,28 @@ With all seven fixes applied, every check passes and strict mode exits `0`:
 That is the whole loop: run the checker, read the plain-language warning,
 apply the suggested fix, and re-run. The same loop works on your own
 project — just point the checker at its directory.
+
+## Checking a TypeScript starter
+
+From the repository root, inspect [typescript-project/](./typescript-project/)
+with Node.js 20 or newer. No install step is needed.
+
+```sh
+node bin/devstarter-check.js examples/typescript-project
+node bin/devstarter-check.js examples/typescript-project --strict
+```
+
+Both runs report 4 passes, 4 warnings, 0 errors and 1 note. The first
+exits with `0`. Strict mode exits with `1` because of the warnings.
+
+The manifest, package name, Node.js requirement and license field pass.
+The starter defines `build` and `typecheck`, but neither counts as a
+`test` script. The other warnings flag the missing lockfile, README and
+`.gitignore`. The missing license file is informational because this
+package is private and marked `UNLICENSED`.
+
+To check your own project, replace `examples/typescript-project` with
+the folder containing your `package.json`. The checker reads project
+metadata without running `tsc` or validating `tsconfig.json`. JavaScript
+projects can leave that file out. To try fixes, work on a copy of the
+starter so its expected warnings stay reproducible.

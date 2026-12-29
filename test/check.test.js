@@ -330,6 +330,21 @@ test('the bundled example project reports the documented warnings', async () => 
   assert.equal(hasFailures(report, { strict: true }), true);
 });
 
+test('the TypeScript starter reports setup gaps without running tsc', async () => {
+  const dir = fileURLToPath(new URL('../examples/typescript-project', import.meta.url));
+  const config = JSON.parse(await readFile(join(dir, 'tsconfig.json'), 'utf8'));
+  assert.equal(config.compilerOptions.strict, true);
+  const report = await inspectProject(dir);
+  assert.deepEqual(report.summary, { pass: 4, warn: 4, error: 0, info: 1 });
+  assert.deepEqual(
+    report.checks.filter(check => check.status === 'warn').map(check => check.id),
+    ['test-script', 'lockfile', 'readme', 'gitignore']
+  );
+  assert.equal(get(report, 'license-file').status, 'info');
+  assert.equal(hasFailures(report), false);
+  assert.equal(hasFailures(report, { strict: true }), true);
+});
+
 test('configuration schema lists exactly the warnings the implementation accepts', async t => {
   const schema = JSON.parse(await readFile(new URL('../schema/devstarter-check.schema.json', import.meta.url), 'utf8'));
   assert.equal(schema.type, 'object');
