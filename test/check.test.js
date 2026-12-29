@@ -39,6 +39,16 @@ test('a complete project passes all checks', async t => {
   assert.equal(hasFailures(report, { strict: true }), false);
 });
 
+test('adding tsconfig.json leaves JavaScript project checks unchanged', async t => {
+  const dir = await fixture(t, goodManifest, [...goodFiles, 'index.js']);
+  const before = await inspectProject(dir);
+  assert.equal(hasFailures(before, { strict: true }), false);
+
+  await writeFile(join(dir, 'tsconfig.json'), '{}');
+  const after = await inspectProject(dir);
+  assert.deepEqual(after.checks, before.checks);
+});
+
 test('missing manifest is an error', async t => {
   const report = await inspectProject(await fixture(t, null));
   assert.equal(get(report, 'manifest').status, 'error');
