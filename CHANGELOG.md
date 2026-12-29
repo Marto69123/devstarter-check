@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0
+
+- Use `--guide` for prioritized suggestions and `--score` for an optional setup readiness percentage.
+- Use `--workspaces` for bounded checks of declared npm, Yarn and simple pnpm layouts. Packages are checked independently.
+- Added a TypeScript starter and JavaScript compatibility coverage (#16, #20).
+- Clarified that checking for a test script does not execute it (#19).
+
 ## 0.3.0
 
 - Added Markdown readiness reports via `--markdown` and `formatMarkdown(report)`, including GitHub Actions step summary guidance (#6).
