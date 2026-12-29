@@ -7,6 +7,10 @@ A small, offline readiness checker for Node.js projects. It explains common proj
 
 New contributors often have to guess which Node.js version to use, how to run tests, or which package manager is expected. DevStarter Check puts those conventions into a single, actionable checklist. It is designed for students, teachers, maintainers of small libraries, and teams that want an easy onboarding check.
 
+[Try the interactive demo](https://devstarter-check.cabledzinnia257.chatgpt.site) · [View a static terminal example](https://raw.githubusercontent.com/Marto69123/devstarter-check/main/docs/terminal.png)
+
+![A sample project rises from 67 to 100 as its maintainer adds a README, declares a Node.js version and adds a test script.](https://raw.githubusercontent.com/Marto69123/devstarter-check/main/docs/terminal.gif)
+
 ## Quick start
 
 With Node.js 20 or newer, run this command from the project you want to check.
