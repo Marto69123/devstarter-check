@@ -1,5 +1,8 @@
 # DevStarter Check
 
+[![CI](https://github.com/Marto69123/devstarter-check/actions/workflows/ci.yml/badge.svg)](https://github.com/Marto69123/devstarter-check/actions/workflows/ci.yml)
+[![npm version](https://img.shields.io/npm/v/devstarter-check)](https://www.npmjs.com/package/devstarter-check)
+
 A small, offline readiness checker for Node.js projects. It explains common project setup problems in plain language and suggests what to do next.
 
 New contributors often have to guess which Node.js version to use, how to run tests, or which package manager is expected. DevStarter Check puts those conventions into a single, actionable checklist. It is designed for students, teachers, maintainers of small libraries, and teams that want an easy onboarding check.
@@ -48,7 +51,7 @@ For a project with `build` and `typecheck` scripts, see [Checking a TypeScript s
 - README and .gitignore
 - Presence of local environment files, without reading their contents
 
-Checks only the selected directory. This is a lightweight convention checker, not a vulnerability scanner, secret detector, exhaustive JSON schema validator, or guarantee that a project can build. It never installs dependencies, executes project scripts, or modifies files. It has no runtime dependencies or telemetry.
+By default, checks only the selected directory. This is a lightweight convention checker, not a vulnerability scanner, secret detector, exhaustive JSON schema validator, or guarantee that a project can build. It never installs dependencies, executes project scripts, or modifies files. It has no runtime dependencies or telemetry.
 
 ## CLI options
 
@@ -57,11 +60,53 @@ Checks only the selected directory. This is a lightweight convention checker, no
 | `[directory]` | Project directory; default is the current directory |
 | `--json` | Output a JSON report for integration |
 | `--markdown` | Print a Markdown table without the project directory; cannot be combined with `--json` |
+| `--score` | Include a setup readiness score in each report |
+| `--guide` | Group suggestions by priority in plain text. Choose only one of guide, JSON or Markdown |
+| `--workspaces` | Inspect the root and declared packages |
 | `--strict` | Treat warnings as failing checks |
 | `--help` | Print help |
 | `--version` | Print package version |
 
 Exit code 0 means no errors (and no warnings in strict mode). Exit code 1 means checks failed. Exit code 2 means invalid arguments or an unreadable directory.
+
+## Decide what to fix first
+
+For a project missing only a README, the guided view looks like this.
+
+```text
+$ npx devstarter-check . --guide --score
+DevStarter next steps
+
+Review next
+- No README found.
+  Add setup, usage, and contribution instructions.
+
+Setup readiness: 89/100
+```
+
+The guide lists errors first, followed by warnings and notes. It never prompts or runs a suggested command. A score measures setup conventions only. It cannot certify security, code quality or passing tests.
+
+The score is the rounded percentage of passes among passes, warnings and errors. Notes and ignored warnings are excluded. With no eligible checks the score is N/A (JSON `null`). The optional JSON field is `score`. Strict mode changes the exit status only.
+
+## Check a workspace
+
+```sh
+npx devstarter-check . --workspaces --json --score
+```
+
+Declare packages in npm or Yarn's `package.json`, for example `"workspaces": ["apps/*", "packages/*", "!packages/scratch"]`. The object form with a `packages` array works too. A simple `pnpm-workspace.yaml` takes precedence when present.
+
+```yaml
+packages:
+  - 'packages/*'
+  - '!packages/scratch'
+```
+
+Use literal directory names or a whole-segment `*`. Exclusions apply to matching subtrees regardless of order. Recursive globs, parent paths and additional YAML settings are unsupported. Use simple ASCII names starting with a letter, digit, underscore, hyphen or @, with dots also allowed after the first character.
+
+Reports start with the root, followed by matching folders containing a package.json in sorted path order. JSON returns an array. An empty list or no matches gives just the root. Each package is inspected independently, so a shared root lockfile can still produce a warning in a member. Any failing report yields exit 1. Missing or unsupported declarations, unreadable directories and search limit violations yield exit 2.
+
+Discovery skips hidden directories, node_modules and directory symlinks. Limits are 64 patterns, six path segments per pattern, 4,096 discovery steps, 128 members and 1 MiB per declaration file. Only opt in for a stable directory tree.
 
 ## Use it in GitHub Actions
 
@@ -82,7 +127,7 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: 24
-      - uses: Marto69123/devstarter-check@v0.3.0
+      - uses: Marto69123/devstarter-check@v0.4.0
         with:
           strict: 'true'
 ```

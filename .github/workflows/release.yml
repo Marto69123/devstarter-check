@@ -1,4 +1,4 @@
-name: Release v0.3.0
+name: Release v0.4.0
 
 on:
   workflow_dispatch:
@@ -12,12 +12,12 @@ permissions:
   contents: read
 
 concurrency:
-  group: release-v0.3.0
+  group: release-v0.4.0
   cancel-in-progress: false
 
 env:
-  RELEASE_SHA: b8c2aeefad2c9db80af8df1660d441e81122b7c0
-  RELEASE_TAG: v0.3.0
+  RELEASE_SHA: ${{ github.sha }}
+  RELEASE_TAG: v0.4.0
 
 jobs:
   verify:
@@ -26,7 +26,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          ref: b8c2aeefad2c9db80af8df1660d441e81122b7c0
+          ref: ${{ github.sha }}
           persist-credentials: false
       - uses: actions/setup-node@v6
         with:
@@ -36,7 +36,7 @@ jobs:
       - run: npm test
       - run: npm run check
       - run: npm pack --dry-run
-      - run: node -e "if (require('./package.json').version !== '0.3.0' || require('./package-lock.json').version !== '0.3.0') process.exit(1)"
+      - run: node -e "if (require('./package.json').version !== '0.4.0' || require('./package-lock.json').version !== '0.4.0') process.exit(1)"
 
   tag:
     needs: verify
@@ -46,7 +46,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          ref: b8c2aeefad2c9db80af8df1660d441e81122b7c0
+          ref: ${{ github.sha }}
           fetch-depth: 0
       - name: Create tag if absent; refuse to move existing tags
         run: |
@@ -72,7 +72,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          ref: b8c2aeefad2c9db80af8df1660d441e81122b7c0
+          ref: ${{ github.sha }}
           persist-credentials: false
       - uses: actions/setup-node@v6
         with:

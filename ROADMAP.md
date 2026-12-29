@@ -4,6 +4,8 @@ DevStarter Check makes Node.js project onboarding easier through offline, read-o
 
 ## Shipped
 
+- v0.4.0 adds guided next steps, optional scoring, the TypeScript starter and initial workspace support.
+
 - v0.2.0: configurable warning exceptions, package-manager alignment, and a reusable GitHub Action.
 - v0.3.0: Markdown reports, a worked example and quick-start walkthrough, and a standalone configuration JSON Schema.
 
@@ -15,12 +17,9 @@ The following are open proposals, not shipped features or promised release dates
 
 | Proposal | Issue |
 | --- | --- |
-| Optional readiness score | [#10](https://github.com/Marto69123/devstarter-check/issues/10) |
-| TypeScript starter example and regression tests | [#11](https://github.com/Marto69123/devstarter-check/issues/11) |
 | Readable and accessible terminal reports | [#12](https://github.com/Marto69123/devstarter-check/issues/12) |
-| Workspace-aware monorepo checks | [#13](https://github.com/Marto69123/devstarter-check/issues/13) |
+| Shared workspace conventions and broader pattern support | [#13](https://github.com/Marto69123/devstarter-check/issues/13) |
 | Safe environment-file documentation | [#14](https://github.com/Marto69123/devstarter-check/issues/14) |
-| Opt-in guided remediation view | [#15](https://github.com/Marto69123/devstarter-check/issues/15) |
 
 Other ideas include an optional check for documented setup commands and examples of JSON reports in teaching tools. Gather feedback before making new checks default.
 

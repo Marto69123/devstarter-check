@@ -1,6 +1,6 @@
 {
   "name": "devstarter-check",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Offline, beginner-friendly readiness checks for Node.js projects, as a CLI and library.",
   "type": "module",
   "license": "MIT",

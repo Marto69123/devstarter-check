@@ -1,3 +1,4 @@
+import { readinessScore } from '../src/views.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtemp, writeFile, mkdir, rm, symlink, readdir, readFile } from 'node:fs/promises';
@@ -368,5 +369,71 @@ test('configuration schema lists exactly the warnings the implementation accepts
   for (const config of [{ ignoreWarnings: ['manifest'] }, { ignoreWarnings: 'readme' }, { unknown: true }, null, [], { ignoreWarnings: [1] }]) {
     const report = await inspectProject(await fixture(t, { ...goodManifest, devstarterCheck: config }));
     assert.equal(get(report, 'configuration')?.status, 'error');
+  }
+});
+
+test('scores count warnings and errors equally and exclude notes', () => {
+  for (const [pass, warn, error, expected] of [[0,0,0,null], [0,1,1,0], [2,0,1,67], [1,0,0,100]]) {
+    assert.equal(readinessScore({ pass, warn, error, info: 3 }), expected);
+  }
+});
+
+test('scoring is opt-in and strict mode changes only the exit status', async t => {
+  const dir = await fixture(t, goodManifest, goodFiles.slice(1));
+  assert.equal('score' in JSON.parse(run(dir, '--json').stdout), false);
+  const normal = run(dir, '--json', '--score');
+  const strict = run(dir, '--json', '--score', '--strict');
+  assert.equal(normal.status, 0);
+  assert.equal(strict.status, 1);
+  assert.equal(normal.stdout, strict.stdout);
+  assert.equal(JSON.parse(normal.stdout).score, 89);
+  const ignored = await fixture(t, { ...goodManifest, devstarterCheck: { ignoreWarnings: ['readme'] } }, goodFiles.slice(1));
+  assert.match(run(ignored, '--markdown', '--score').stdout, /100\/100/);
+});
+
+test('guide prioritizes errors and supports clean reports', async t => {
+  const dir = await fixture(t, null, ['.env']);
+  const mixed = run(dir, '--guide');
+  assert.equal(mixed.status, 1);
+  assert.match(mixed.stdout, /Fix first.*No package.json.*Review next.*Notes/s);
+  assert.equal(run('--guide', '--json').status, 2);
+  assert.equal(run('--guide', '--markdown').status, 2);
+  const clean = await fixture(t, goodManifest, goodFiles);
+  assert.match(run(clean, '--guide', '--score').stdout, /No errors or warnings.*100\/100/s);
+});
+
+test('workspace checks sort, deduplicate, exclude and skip symlinked directories', async t => {
+  const dir = await fixture(t, { ...goodManifest, workspaces: { packages: ['apps/*/*', 'apps/a/web', '!apps/a/tmp'] } }, goodFiles);
+  const base = join(dir, 'apps/a');
+  for (const name of ['web', 'tmp', 'api']) {
+    await mkdir(join(base, name), { recursive: true });
+    await writeFile(join(base, name, 'package.json'), name === 'api' ? '{' : '{}');
+  }
+  await symlink(await fixture(t), join(base, 'outside'), 'dir');
+  assert.equal(run(dir).status, 0);
+  const result = run(dir, '--workspaces', '--json', '--score');
+  assert.equal(result.status, 1);
+  const reports = JSON.parse(result.stdout);
+  assert.deepEqual(reports.map(r => r.directory), [dir, join(base, 'api'), join(base, 'web')]);
+  assert.equal(reports[0].score, 100);
+  assert.equal(reports[1].summary.error, 1);
+});
+
+test('empty workspaces check only the root and pnpm supports simple lists', async t => {
+  const dir = await fixture(t, { ...goodManifest, workspaces: [] }, goodFiles);
+  assert.equal(JSON.parse(run(dir, '--workspaces', '--json').stdout).length, 1);
+  await writeFile(join(dir, 'pnpm-workspace.yaml'), "packages:\n  - 'packages/*'\n");
+  await mkdir(join(dir, 'packages/core'), { recursive: true });
+  await writeFile(join(dir, 'packages/core/package.json'), '{}');
+  assert.equal(run(dir, '--workspaces').status, 0);
+  const result = run(dir, '--workspaces', '--strict', '--guide');
+  assert.equal(result.status, 1);
+  assert.match(result.stdout, /Project: packages\/core/);
+});
+
+test('unsafe, unbounded and unsupported declarations fail explicitly', async t => {
+  for (const workspaces of [['../outside'], ['packages/**'], Array(65).fill('a'), null]) {
+    const dir = await fixture(t, { workspaces });
+    assert.equal(run(dir, '--workspaces').status, 2);
   }
 });
