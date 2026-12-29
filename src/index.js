@@ -69,7 +69,7 @@ export async function inspectProject(directory = '.') {
       checks.push(result('scripts', 'error', 'The scripts field must be an object.', 'Use a mapping such as "scripts": { "test": "node --test" }.'));
     } else {
       const hasTest = hasText(scripts?.test) && !/^echo\s+["']?Error: no test specified/i.test(scripts.test.trim());
-      checks.push(result('test-script', hasTest ? 'pass' : 'warn', hasTest ? 'A test script is defined.' : 'A meaningful test script is missing.', hasTest ? undefined : 'Add tests and a test script so contributors can verify changes.'));
+      checks.push(result('test-script', hasTest ? 'pass' : 'warn', hasTest ? 'Test script present. Test execution was not checked.' : 'A meaningful test script is missing.', hasTest ? undefined : 'Add tests and a test script so contributors can verify changes.'));
     }
     const nodeEngine = isObject(manifest.engines) && hasText(manifest.engines.node);
     checks.push(result('node-version', nodeEngine ? 'pass' : 'warn', nodeEngine ? 'A Node.js version requirement is declared.' : 'No Node.js version requirement declared.', nodeEngine ? undefined : 'Document a supported runtime in engines.node.'));
