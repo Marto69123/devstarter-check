@@ -179,6 +179,8 @@ Valid configuration: `{"ignoreWarnings":["readme"]}` or `{}`.
 Invalid configuration: `{"ignoreWarnings":["manifest"]}` (unsupported ID),
 `{"ignoreWarnings":"readme"}` (not an array), or `{"unknown":true}`.
 
+The checker reminds you about local `.env` files by name and never opens them. See [Using .env and .env.example](docs/env-files.md) for a safe setup.
+
 If `packageManager` is declared, the checker verifies consistency with recognized lockfile families (npm, pnpm, Yarn, Bun). It does not validate every version constraint or modify lockfiles.
 
 ## Library API
