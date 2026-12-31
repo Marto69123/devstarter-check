@@ -30,15 +30,20 @@ Find the package on [npm](https://www.npmjs.com/package/devstarter-check), the a
 
 ## Example
 
-A newly initialized project might produce a report like this:
+The default text report groups checks by severity. Errors come first, followed by warnings, notes and passed checks. Each suggestion sits directly below its finding. Empty groups are omitted.
+
+A project missing only its README might produce this excerpt.
 
 ```text
 DevStarter project check
 
+Warnings (1)
+[WARN] No README found.
+  Suggestion: Add setup, usage, and contribution instructions.
+
+Passed checks (8)
 [PASS] package.json contains a valid JSON object.
 [PASS] Project has a package name.
-[WARN] A meaningful test script is missing.
-  → Add tests and a test script so contributors can verify changes.
 ...
 ```
 

@@ -142,18 +142,27 @@ export function hasFailures(report, { strict = false } = {}) {
   return report.summary.error > 0 || (strict && report.summary.warn > 0);
 }
 
-function formatSummary({ pass, warn, error, info }) {
-  return `${pass} passed · ${warn} warnings · ${error} errors · ${info} notes`;
+function formatSummary({ pass, warn, error, info }, { singular = false } = {}) {
+  // Markdown uses the same plural labels for all counts.
+  const count = (n, label) => `${n} ${label}${singular && n === 1 ? '' : 's'}`;
+  return [`${pass} passed`, count(warn, 'warning'), count(error, 'error'), count(info, 'note')].join(' · ');
 }
 
-/** Convert a report into a plain-text checklist. */
+/** Convert a report into a plain-text checklist, with the most urgent findings first. */
 export function formatReport(report) {
-  const lines = ['DevStarter project check', ''];
-  for (const check of report.checks) {
-    lines.push('[' + check.status.toUpperCase() + '] ' + check.message);
-    if (check.suggestion) lines.push('  → ' + check.suggestion);
+  const lines = ['DevStarter project check'];
+  for (const [status, heading] of [
+    ['error', 'Errors'], ['warn', 'Warnings'], ['info', 'Notes'], ['pass', 'Passed checks']
+  ]) {
+    const group = report.checks.filter(check => check.status === status);
+    if (!group.length) continue;
+    lines.push('', `${heading} (${group.length})`);
+    for (const { message, suggestion } of group) {
+      lines.push(`[${status.toUpperCase()}] ${message}`);
+      if (suggestion) lines.push('  Suggestion: ' + suggestion);
+    }
   }
-  lines.push('', formatSummary(report.summary));
+  lines.push('', formatSummary(report.summary, { singular: true }));
   return lines.join('\n');
 }
 
