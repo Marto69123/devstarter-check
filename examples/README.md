@@ -23,27 +23,30 @@ it; it will not work from an arbitrary directory:
 npx devstarter-check@0.2.0 examples/incomplete-project
 ```
 
-You should see exactly this report:
+The repository CLI produces the following report. Older published versions such as `0.2.0` use a different layout.
 
 ```text
 DevStarter project check
 
+Warnings (7)
+[WARN] A meaningful test script is missing.
+  Suggestion: Add tests and a test script so contributors can verify changes.
+[WARN] No Node.js version requirement declared.
+  Suggestion: Document a supported runtime in engines.node.
+[WARN] No package license declared.
+  Suggestion: Choose a license if you plan to distribute the project, or mark it UNLICENSED.
+[WARN] No dependency lockfile found.
+  Suggestion: Install dependencies with your chosen package manager and commit the lockfile when appropriate.
+[WARN] No README found.
+  Suggestion: Add setup, usage, and contribution instructions.
+[WARN] No license file found.
+  Suggestion: Include the full license text if releasing this project as open source.
+[WARN] No .gitignore found.
+  Suggestion: Ignore generated files and local secrets before committing.
+
+Passed checks (2)
 [PASS] package.json contains a valid JSON object.
 [PASS] Project has a package name.
-[WARN] A meaningful test script is missing.
-  → Add tests and a test script so contributors can verify changes.
-[WARN] No Node.js version requirement declared.
-  → Document a supported runtime in engines.node.
-[WARN] No package license declared.
-  → Choose a license if you plan to distribute the project, or mark it UNLICENSED.
-[WARN] No dependency lockfile found.
-  → Install dependencies with your chosen package manager and commit the lockfile when appropriate.
-[WARN] No README found.
-  → Add setup, usage, and contribution instructions.
-[WARN] No license file found.
-  → Include the full license text if releasing this project as open source.
-[WARN] No .gitignore found.
-  → Ignore generated files and local secrets before committing.
 
 2 passed · 7 warnings · 0 errors · 0 notes
 ```

@@ -178,7 +178,7 @@ test('inspection does not run scripts or modify the project', async t => {
 
 test('plain text report includes status and summary', async t => {
   const report = await inspectProject(await fixture(t, goodManifest, goodFiles));
-  assert.match(formatReport(report), /\[PASS\]/);
+  assert.match(formatReport(report), /^DevStarter project check\n\nPassed checks \(9\)\n\[PASS\]/);
   assert.match(formatReport(report), /9 passed · 0 warnings · 0 errors/);
 });
 
@@ -436,4 +436,50 @@ test('unsafe, unbounded and unsupported declarations fail explicitly', async t =
     const dir = await fixture(t, { workspaces });
     assert.equal(run(dir, '--workspaces').status, 2);
   }
+});
+
+test('plain text with no findings has no empty sections', () => {
+  assert.equal(formatReport({
+    checks: [], summary: { pass: 0, warn: 0, error: 0, info: 0 }
+  }), 'DevStarter project check\n\n0 passed · 0 warnings · 0 errors · 0 notes');
+});
+
+test('plain text keeps each warning and its suggestion together', () => {
+  const report = {
+    checks: [
+      { status: 'warn', message: 'No README.', suggestion: 'Document setup.' },
+      { status: 'warn', message: 'No license.' }
+    ],
+    summary: { pass: 0, warn: 2, error: 0, info: 0 }
+  };
+  assert.equal(formatReport(report), [
+    'DevStarter project check', '',
+    'Warnings (2)',
+    '[WARN] No README.',
+    '  Suggestion: Document setup.',
+    '[WARN] No license.', '',
+    '0 passed · 2 warnings · 0 errors · 0 notes'
+  ].join('\n'));
+});
+
+test('plain text puts errors first without reordering the underlying report', () => {
+  const report = {
+    checks: [
+      { status: 'pass', message: 'Found README.' },
+      { status: 'info', message: 'Optional.' },
+      { status: 'warn', message: 'No license.' },
+      { status: 'error', message: 'Missing manifest.', suggestion: 'Run npm init.' }
+    ],
+    summary: { pass: 1, warn: 1, error: 1, info: 1 }
+  };
+  const original = structuredClone(report);
+  assert.equal(formatReport(report), [
+    'DevStarter project check', '',
+    'Errors (1)', '[ERROR] Missing manifest.', '  Suggestion: Run npm init.', '',
+    'Warnings (1)', '[WARN] No license.', '',
+    'Notes (1)', '[INFO] Optional.', '',
+    'Passed checks (1)', '[PASS] Found README.', '',
+    '1 passed · 1 warning · 1 error · 1 note'
+  ].join('\n'));
+  assert.deepEqual(report, original);
 });
