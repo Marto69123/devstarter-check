@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.0
+
+- Group plain-text findings by severity, with errors and warnings first, section counts, and explicit suggestion labels (#24). JSON, Markdown, guide output and exit-code behavior are unchanged.
+- Add a beginner-friendly guide to safe environment-file practices, including `.env.example` and the limits of filename-based checks (#23).
+
+Thanks to @MichealShang and @devkappiushon for their contributions.
+
 ## 0.4.0
 
 - Use `--guide` for prioritized suggestions and `--score` for an optional setup readiness percentage.
