@@ -136,7 +136,7 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: 24
-      - uses: Marto69123/devstarter-check@v0.4.0
+      - uses: Marto69123/devstarter-check@v0.5.0
         with:
           strict: 'true'
 ```
@@ -184,7 +184,7 @@ Valid configuration: `{"ignoreWarnings":["readme"]}` or `{}`.
 Invalid configuration: `{"ignoreWarnings":["manifest"]}` (unsupported ID),
 `{"ignoreWarnings":"readme"}` (not an array), or `{"unknown":true}`.
 
-The checker reminds you about local `.env` files by name and never opens them. See [Using .env and .env.example](docs/env-files.md) for a safe setup.
+The checker reminds you about local `.env` files by name and never opens them. See [Using .env and .env.example](https://github.com/Marto69123/devstarter-check/blob/v0.5.0/docs/env-files.md) for a safe setup.
 
 If `packageManager` is declared, the checker verifies consistency with recognized lockfile families (npm, pnpm, Yarn, Bun). It does not validate every version constraint or modify lockfiles.
 
